@@ -203,6 +203,24 @@
     .cs-note { font-size: .85rem; margin-top: 22px !important; }
     .cs-actions { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
 
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-size: .78rem; font-weight: 700; color: var(--accent-dark);
+      background: var(--soft); border: 1px solid #cbd8d0; padding: 5px 10px; border-radius: 999px; }
+    .sql-heading { margin: 30px 0 10px; font-size: 1.05rem; }
+    .code-wrap { border-radius: 14px; overflow: hidden; border: 1px solid #2b3831; margin-top: 6px; }
+    .code-bar { display: flex; justify-content: space-between; align-items: center;
+      background: #22302a; color: #cbd4cf; padding: 10px 16px; font-size: .82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .copy-btn { background: rgba(255,255,255,.1); color: white; border: 1px solid rgba(255,255,255,.25);
+      border-radius: 8px; padding: 6px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; }
+    .copy-btn:hover { background: rgba(255,255,255,.2); }
+    .code-block { margin: 0; background: var(--ink); color: #e8f0eb; padding: 20px;
+      overflow: auto; max-height: 560px; font-size: .82rem; line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sql-comment { color: #9fc3ae; font-style: italic; }
+    .case-study-body code { font-size: .88em; }
+
     .about {
       display: grid;
       grid-template-columns: 300px 1fr;
@@ -323,7 +341,7 @@
           that is not only accurate, but useful to the people making decisions.
         </p>
         <div class="skills">
-          <div class="skill"><strong>SQL</strong><span>Querying, filtering, joins &amp; analysis</span></div>
+          <div class="skill"><strong>SQL</strong><span>BigQuery, cleaning, window functions &amp; aggregation</span></div>
           <div class="skill"><strong>Excel</strong><span>Formulas, pivot tables &amp; reporting</span></div>
           <div class="skill"><strong>Data Visualization</strong><span>Dashboards, trends &amp; storytelling</span></div>
           <div class="skill"><strong>Business Analysis</strong><span>Stakeholders, KPIs &amp; problem solving</span></div>
@@ -334,10 +352,11 @@
     <section id="projects">
       <div class="container">
         <div class="section-kicker">Portfolio</div>
-        <h2>A case study, and projects in progress.</h2>
+        <h2>A case study, the SQL behind it, and what's next.</h2>
         <p class="section-intro">
           My main project is a case study — summarized below, so you can get the full story
-          without opening the file. The complete presentation is linked for anyone who wants it.
+          without opening the file. The SQL project under it documents, with comments, how
+          the 3.49 million rides were cleaned in BigQuery before the analysis began.
         </p>
 
         <article class="case-study" id="cyclistic-case-study">
@@ -397,14 +416,179 @@
           </div>
         </article>
 
-        <div class="projects">
-          <article class="project">
-            <div class="project-top"><div class="number">02</div><div class="status">Coming Soon</div></div>
-            <div class="project-body">
-              <h3>SQL Project</h3>
-              <p>A practical SQL analysis demonstrating data cleaning, querying, joins, aggregation, and business insights.</p>
+        <article class="case-study" id="sql-project">
+          <div class="case-study-top">
+            <div class="number">02</div>
+            <div class="case-study-badges">
+              <div class="status">SQL Project</div>
+              <div class="status">BigQuery</div>
             </div>
-          </article>
+          </div>
+          <div class="case-study-body">
+            <h3>Cleaning 3.49 Million Rides in BigQuery</h3>
+            <p>
+              <strong>The problem:</strong> The Cyclistic data arrived as 12 separate monthly
+              CSV files — April 2020 through March 2021 — too large for Tableau to handle
+              directly, and three files were too big to upload to BigQuery through the console.
+              Before any analysis could start, the data had to be combined, checked, and
+              cleaned in SQL. The case study above shows the business story; this project
+              shows the SQL underneath it.
+            </p>
+            <div class="cs-stats">
+              <div class="cs-stat"><strong>3,489,748</strong><span>Rows loaded into BigQuery</span></div>
+              <div class="cs-stat"><strong>3,489,539</strong><span>Distinct ride_id values</span></div>
+              <div class="cs-stat"><strong>3,426,553</strong><span>Clean rides kept</span></div>
+              <div class="cs-stat"><strong>63,195</strong><span>Rows removed (1.8%)</span></div>
+            </div>
+            <div class="cs-columns">
+              <div>
+                <h4>The process, step by step</h4>
+                <ol>
+                  <li><strong>Loaded the data:</strong> Uploaded all 12 CSVs to Cloud Storage, then loaded them into a single BigQuery table, <code>trips_all</code>.</li>
+                  <li><strong>Checked it before trusting it:</strong> Counted rows and distinct <code>ride_id</code> values — the gap proved duplicates existed — and confirmed no missing member types or dates.</li>
+                  <li><strong>Cleaned it in SQL:</strong> Built <code>trips_cleaned</code> by deduplicating on <code>ride_id</code> with a <code>ROW_NUMBER()</code> window function and keeping only valid rides of 1 minute to 24 hours.</li>
+                  <li><strong>Aggregated for Tableau:</strong> Exported small summary tables — by member type, month, day of week, hour, and bike type — so every chart opened instantly instead of loading millions of rows.</li>
+                </ol>
+              </div>
+              <div>
+                <h4>What the cleaned data showed</h4>
+                <ul>
+                  <li><strong>Annual members:</strong> 2,018,918 rides (58.9%), averaging 15.36 minutes.</li>
+                  <li><strong>Casual riders:</strong> 1,407,635 rides (41.1%), averaging 36.32 minutes — about 2.4&times; longer.</li>
+                  <li>That gap became the core finding of the capstone: members ride for transport, casual riders ride for leisure.</li>
+                </ul>
+                <h4 style="margin-top:20px;">Skills demonstrated</h4>
+                <div class="tag-row">
+                  <span class="tag">BigQuery</span><span class="tag">Window functions</span>
+                  <span class="tag">Data-quality checks</span><span class="tag">Deduplication</span>
+                  <span class="tag">Aggregation</span><span class="tag">BigQuery-to-Tableau workflow</span>
+                </div>
+              </div>
+            </div>
+            <h4 class="sql-heading">The documented SQL</h4>
+            <p>
+              The full script is commented step by step — what each query does, why each
+              cleaning rule exists, and what the result was — so the process can be followed
+              and re-run, not just the final numbers trusted.
+            </p>
+            <div class="code-wrap">
+              <div class="code-bar">
+                <span>cyclistic_cleaning.sql</span>
+                <button class="copy-btn" type="button" data-copy-sql>Copy SQL</button>
+              </div>
+              <pre class="code-block" id="sql-code"><code><span class="sql-comment">-- ============================================================</span>
+<span class="sql-comment">-- Cyclistic SQL Project: Cleaning 3.49 Million Rides in BigQuery</span>
+<span class="sql-comment">-- Author: Chris Orona</span>
+<span class="sql-comment">--</span>
+<span class="sql-comment">-- Source : 12 monthly CSV files (April 2020 - March 2021),</span>
+<span class="sql-comment">--          uploaded to Cloud Storage and loaded into BigQuery</span>
+<span class="sql-comment">--          as cyclistic.trips_all (3,489,748 rows).</span>
+<span class="sql-comment">-- Output : cyclistic.trips_cleaned (3,426,553 valid rides),</span>
+<span class="sql-comment">--          plus small summary tables exported for Tableau.</span>
+<span class="sql-comment">--</span>
+<span class="sql-comment">-- Why SQL first? The raw files were too large to work with</span>
+<span class="sql-comment">-- comfortably in Tableau, so the combining, checking, and</span>
+<span class="sql-comment">-- cleaning happened in BigQuery before any chart was built.</span>
+<span class="sql-comment">-- ============================================================</span>
+
+
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+<span class="sql-comment">-- STEP 1: Check the raw data before trusting it</span>
+<span class="sql-comment">-- Count every row, count distinct ride IDs (a gap between the</span>
+<span class="sql-comment">-- two numbers means duplicates exist), and confirm the key</span>
+<span class="sql-comment">-- fields needed for analysis are not missing.</span>
+<span class="sql-comment">-- Result: 3,489,748 rows vs. 3,489,539 distinct ride_id</span>
+<span class="sql-comment">-- values, with no missing member types or dates.</span>
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+SELECT
+  COUNT(*) AS total_rows,
+  COUNT(DISTINCT ride_id) AS distinct_ride_ids,
+  COUNTIF(member_casual IS NULL) AS missing_member_type,
+  COUNTIF(started_at IS NULL OR ended_at IS NULL) AS missing_dates,
+  MIN(started_at) AS first_ride,
+  MAX(started_at) AS last_ride
+FROM `cyclistic.trips_all`;
+
+
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+<span class="sql-comment">-- STEP 2: Build the cleaned table</span>
+<span class="sql-comment">-- Rules applied here:</span>
+<span class="sql-comment">--   * Keep one row per ride_id (deduplicate).</span>
+<span class="sql-comment">--   * Drop rows missing an ID, member type, or timestamps.</span>
+<span class="sql-comment">--   * Keep only plausible rides: 1 minute to 24 hours.</span>
+<span class="sql-comment">--     Shorter trips are likely false starts or docking</span>
+<span class="sql-comment">--     errors; longer ones are likely lost or unreturned bikes.</span>
+<span class="sql-comment">--   * Add ride_length_minutes so duration analysis does not</span>
+<span class="sql-comment">--     have to recalculate it in every query.</span>
+<span class="sql-comment">-- Result: 63,195 rows removed (1.8%), 3,426,553 rides kept.</span>
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+CREATE OR REPLACE TABLE `cyclistic.trips_cleaned` AS
+SELECT
+  * EXCEPT (rn),  <span class="sql-comment">-- drop the helper row-number column</span>
+  TIMESTAMP_DIFF(ended_at, started_at, MINUTE) AS ride_length_minutes
+FROM (
+  SELECT
+    *,
+<span class="sql-comment">    -- Number each copy of a ride_id; rn = 1 is the keeper.</span>
+    ROW_NUMBER() OVER (
+      PARTITION BY ride_id
+      ORDER BY started_at
+    ) AS rn
+  FROM `cyclistic.trips_all`
+  WHERE ride_id IS NOT NULL
+    AND member_casual IS NOT NULL
+    AND started_at IS NOT NULL
+    AND ended_at IS NOT NULL
+<span class="sql-comment">    -- 1,440 minutes = 24 hours, the maximum valid ride.</span>
+    AND TIMESTAMP_DIFF(ended_at, started_at, MINUTE) BETWEEN 1 AND 1440
+)
+WHERE rn = 1;  <span class="sql-comment">-- keep only the first copy of each ride</span>
+
+
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+<span class="sql-comment">-- STEP 3: Verify the cleaned data and get the headline result</span>
+<span class="sql-comment">-- One row per rider type: ride count, share of all rides,</span>
+<span class="sql-comment">-- and average ride length. This is where the core finding</span>
+<span class="sql-comment">-- first appeared - casual rides average about 2.4x longer.</span>
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+SELECT
+  member_casual,
+  COUNT(*) AS rides,
+  ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_rides,
+  ROUND(AVG(ride_length_minutes), 2) AS avg_ride_minutes
+FROM `cyclistic.trips_cleaned`
+GROUP BY member_casual
+ORDER BY rides DESC;
+<span class="sql-comment">-- Annual members: 2,018,918 rides (58.9%), 15.36 min average</span>
+<span class="sql-comment">-- Casual riders : 1,407,635 rides (41.1%), 36.32 min average</span>
+
+
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+<span class="sql-comment">-- STEP 4: Build small summary tables for Tableau</span>
+<span class="sql-comment">-- Instead of handing Tableau millions of rows, aggregate in</span>
+<span class="sql-comment">-- BigQuery and export summaries (by month, day of week, hour,</span>
+<span class="sql-comment">-- and bike type) as CSVs. Every chart then opens instantly.</span>
+<span class="sql-comment">-- Note the DATE_TRUNC below: keeping a real month_date means</span>
+<span class="sql-comment">-- April 2020 - March 2021 sorts chronologically in Tableau,</span>
+<span class="sql-comment">-- instead of January-to-December calendar order.</span>
+<span class="sql-comment">-- ------------------------------------------------------------</span>
+SELECT
+  member_casual,
+  DATE_TRUNC(DATE(started_at), MONTH) AS ride_month,
+  COUNT(*) AS rides,
+  ROUND(AVG(ride_length_minutes), 2) AS avg_ride_minutes
+FROM `cyclistic.trips_cleaned`
+GROUP BY member_casual, ride_month
+ORDER BY ride_month, member_casual;</code></pre>
+            </div>
+            <div class="cs-actions">
+              <a class="btn primary" href="cyclistic_cleaning.sql" download>Download the SQL File</a>
+              <a class="btn" href="#cyclistic-case-study">See the Case Study It Powered</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="projects">
           <article class="project">
             <div class="project-top"><div class="number">03</div><div class="status">Coming Soon</div></div>
             <div class="project-body">
@@ -463,5 +647,16 @@
       </div>
     </section>
   </main>
+
+  <script>
+    document.querySelector('[data-copy-sql]').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(document.getElementById('sql-code').innerText);
+        btn.textContent = 'Copied';
+      } catch { btn.textContent = 'Copy failed'; }
+      setTimeout(() => btn.textContent = 'Copy SQL', 2000);
+    });
+  </script>
 </body>
 </html>
