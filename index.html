@@ -467,122 +467,13 @@
             </div>
             <h4 class="sql-heading">The documented SQL</h4>
             <p>
-              The full script is commented step by step — what each query does, why each
-              cleaning rule exists, and what the result was — so the process can be followed
-              and re-run, not just the final numbers trusted.
+              The full script has its own page, with each query displayed and described
+              step by step — what it does, why each cleaning rule exists, and what the
+              result was — so the process can be followed and re-run, not just the
+              final numbers trusted.
             </p>
-            <div class="code-wrap">
-              <div class="code-bar">
-                <span>cyclistic_cleaning.sql</span>
-                <button class="copy-btn" type="button" data-copy-sql>Copy SQL</button>
-              </div>
-              <pre class="code-block" id="sql-code"><code><span class="sql-comment">-- ============================================================</span>
-<span class="sql-comment">-- Cyclistic SQL Project: Cleaning 3.49 Million Rides in BigQuery</span>
-<span class="sql-comment">-- Author: Chris Orona</span>
-<span class="sql-comment">--</span>
-<span class="sql-comment">-- Source : 12 monthly CSV files (April 2020 - March 2021),</span>
-<span class="sql-comment">--          uploaded to Cloud Storage and loaded into BigQuery</span>
-<span class="sql-comment">--          as cyclistic.trips_all (3,489,748 rows).</span>
-<span class="sql-comment">-- Output : cyclistic.trips_cleaned (3,426,553 valid rides),</span>
-<span class="sql-comment">--          plus small summary tables exported for Tableau.</span>
-<span class="sql-comment">--</span>
-<span class="sql-comment">-- Why SQL first? The raw files were too large to work with</span>
-<span class="sql-comment">-- comfortably in Tableau, so the combining, checking, and</span>
-<span class="sql-comment">-- cleaning happened in BigQuery before any chart was built.</span>
-<span class="sql-comment">-- ============================================================</span>
-
-
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-<span class="sql-comment">-- STEP 1: Check the raw data before trusting it</span>
-<span class="sql-comment">-- Count every row, count distinct ride IDs (a gap between the</span>
-<span class="sql-comment">-- two numbers means duplicates exist), and confirm the key</span>
-<span class="sql-comment">-- fields needed for analysis are not missing.</span>
-<span class="sql-comment">-- Result: 3,489,748 rows vs. 3,489,539 distinct ride_id</span>
-<span class="sql-comment">-- values, with no missing member types or dates.</span>
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-SELECT
-  COUNT(*) AS total_rows,
-  COUNT(DISTINCT ride_id) AS distinct_ride_ids,
-  COUNTIF(member_casual IS NULL) AS missing_member_type,
-  COUNTIF(started_at IS NULL OR ended_at IS NULL) AS missing_dates,
-  MIN(started_at) AS first_ride,
-  MAX(started_at) AS last_ride
-FROM `cyclistic.trips_all`;
-
-
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-<span class="sql-comment">-- STEP 2: Build the cleaned table</span>
-<span class="sql-comment">-- Rules applied here:</span>
-<span class="sql-comment">--   * Keep one row per ride_id (deduplicate).</span>
-<span class="sql-comment">--   * Drop rows missing an ID, member type, or timestamps.</span>
-<span class="sql-comment">--   * Keep only plausible rides: 1 minute to 24 hours.</span>
-<span class="sql-comment">--     Shorter trips are likely false starts or docking</span>
-<span class="sql-comment">--     errors; longer ones are likely lost or unreturned bikes.</span>
-<span class="sql-comment">--   * Add ride_length_minutes so duration analysis does not</span>
-<span class="sql-comment">--     have to recalculate it in every query.</span>
-<span class="sql-comment">-- Result: 63,195 rows removed (1.8%), 3,426,553 rides kept.</span>
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-CREATE OR REPLACE TABLE `cyclistic.trips_cleaned` AS
-SELECT
-  * EXCEPT (rn),  <span class="sql-comment">-- drop the helper row-number column</span>
-  TIMESTAMP_DIFF(ended_at, started_at, MINUTE) AS ride_length_minutes
-FROM (
-  SELECT
-    *,
-<span class="sql-comment">    -- Number each copy of a ride_id; rn = 1 is the keeper.</span>
-    ROW_NUMBER() OVER (
-      PARTITION BY ride_id
-      ORDER BY started_at
-    ) AS rn
-  FROM `cyclistic.trips_all`
-  WHERE ride_id IS NOT NULL
-    AND member_casual IS NOT NULL
-    AND started_at IS NOT NULL
-    AND ended_at IS NOT NULL
-<span class="sql-comment">    -- 1,440 minutes = 24 hours, the maximum valid ride.</span>
-    AND TIMESTAMP_DIFF(ended_at, started_at, MINUTE) BETWEEN 1 AND 1440
-)
-WHERE rn = 1;  <span class="sql-comment">-- keep only the first copy of each ride</span>
-
-
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-<span class="sql-comment">-- STEP 3: Verify the cleaned data and get the headline result</span>
-<span class="sql-comment">-- One row per rider type: ride count, share of all rides,</span>
-<span class="sql-comment">-- and average ride length. This is where the core finding</span>
-<span class="sql-comment">-- first appeared - casual rides average about 2.4x longer.</span>
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-SELECT
-  member_casual,
-  COUNT(*) AS rides,
-  ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_rides,
-  ROUND(AVG(ride_length_minutes), 2) AS avg_ride_minutes
-FROM `cyclistic.trips_cleaned`
-GROUP BY member_casual
-ORDER BY rides DESC;
-<span class="sql-comment">-- Annual members: 2,018,918 rides (58.9%), 15.36 min average</span>
-<span class="sql-comment">-- Casual riders : 1,407,635 rides (41.1%), 36.32 min average</span>
-
-
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-<span class="sql-comment">-- STEP 4: Build small summary tables for Tableau</span>
-<span class="sql-comment">-- Instead of handing Tableau millions of rows, aggregate in</span>
-<span class="sql-comment">-- BigQuery and export summaries (by month, day of week, hour,</span>
-<span class="sql-comment">-- and bike type) as CSVs. Every chart then opens instantly.</span>
-<span class="sql-comment">-- Note the DATE_TRUNC below: keeping a real month_date means</span>
-<span class="sql-comment">-- April 2020 - March 2021 sorts chronologically in Tableau,</span>
-<span class="sql-comment">-- instead of January-to-December calendar order.</span>
-<span class="sql-comment">-- ------------------------------------------------------------</span>
-SELECT
-  member_casual,
-  DATE_TRUNC(DATE(started_at), MONTH) AS ride_month,
-  COUNT(*) AS rides,
-  ROUND(AVG(ride_length_minutes), 2) AS avg_ride_minutes
-FROM `cyclistic.trips_cleaned`
-GROUP BY member_casual, ride_month
-ORDER BY ride_month, member_casual;</code></pre>
-            </div>
             <div class="cs-actions">
-              <a class="btn primary" href="cyclistic_cleaning.sql" download>Download the SQL File</a>
+              <a class="btn primary" href="sql-project.html">View the SQL Project Page</a>
               <a class="btn" href="#cyclistic-case-study">See the Case Study It Powered</a>
             </div>
           </div>
