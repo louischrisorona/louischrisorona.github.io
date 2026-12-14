@@ -299,6 +299,24 @@
     table.results th { background: var(--ink); color: white; text-align: left; padding: 12px 14px; }
     table.results td { padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
     table.results td:first-child { color: var(--ink); font-weight: 700; }
+
+    .xl-embed { border: 1px solid #2b3831; border-radius: 14px; overflow: hidden; margin-top: 16px; background: white; }
+    .xl-formulabar { display: flex; gap: 12px; align-items: center; background: #22302a; color: #e8f0eb; padding: 10px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; min-height: 42px; overflow-x: auto; white-space: nowrap; }
+    .xl-fx { font-style: italic; color: #9fc3ae; font-weight: 700; }
+    .xl-sheet { display: none; overflow-x: auto; }
+    .xl-sheet.active { display: block; }
+    table.xl-grid { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 560px; }
+    table.xl-grid th, table.xl-grid td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; color: var(--muted); cursor: cell; }
+    table.xl-grid td:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+    table.xl-grid td.xl-selected { outline: 2px solid var(--accent-dark); outline-offset: -2px; background: var(--soft); }
+    .xl-colhead, .xl-rowhead, .xl-corner { background: #eef2ef; color: var(--muted) !important; text-align: center !important; font-size: .78rem; font-weight: 700; cursor: default !important; }
+    .xl-header { background: var(--ink); color: white !important; font-weight: 700; }
+    .xl-input { background: #fff2cc; }
+    .xl-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+    .xl-bold { color: var(--ink) !important; font-weight: 700; }
+    .xl-tabs { display: flex; gap: 4px; flex-wrap: wrap; background: #eef2ef; border-top: 1px solid var(--line); padding: 8px 10px 0; }
+    .xl-tab { border: 1px solid var(--line); border-bottom: none; background: #dde6df; color: var(--muted); padding: 8px 14px; border-radius: 8px 8px 0 0; font-weight: 700; font-size: .85rem; cursor: pointer; }
+    .xl-tab.active { background: white; color: var(--accent-dark); }
 </style>
 </head>
 <body>
@@ -380,6 +398,26 @@
         </div>
       </article>
 
+
+      <article class="case-study query-section" id="workbook-embed">
+        <div class="case-study-body">
+          <h3>The workbook, sheet by sheet</h3>
+          <p>Click a sheet tab, then click any cell to see its formula in the formula bar — just like in Excel. Yellow cells are the inputs from the capstone.</p>
+          <div class="xl-embed">
+            <div class="xl-formulabar"><span class="xl-fx">fx</span><span id="xl-formula">Select a cell</span></div>
+            <div class="xl-sheet active" data-sheet="Data"><table class="xl-grid"><thead><tr><th class="xl-corner"></th><th class="xl-colhead">A</th><th class="xl-colhead">B</th><th class="xl-colhead">C</th><th class="xl-colhead">D</th></tr></thead><tbody><tr><th class="xl-rowhead">1</th><td class="xl-header" data-formula="Rider Type">Rider Type</td><td class="xl-header" data-formula="Rides">Rides</td><td class="xl-header" data-formula="Avg Ride Minutes">Avg Ride Minutes</td><td class="xl-header" data-formula="Total Ride Minutes">Total Ride Minutes</td></tr><tr><th class="xl-rowhead">2</th><td class="xl-bold" data-formula="Annual Members">Annual Members</td><td class="xl-input xl-num" data-formula="2018918">2,018,918</td><td class="xl-input xl-num" data-formula="15.36">15.36</td><td class="xl-num" data-formula="=B2*C2">31,010,580</td></tr><tr><th class="xl-rowhead">3</th><td class="xl-bold" data-formula="Casual Riders">Casual Riders</td><td class="xl-input xl-num" data-formula="1407635">1,407,635</td><td class="xl-input xl-num" data-formula="36.32">36.32</td><td class="xl-num" data-formula="=B3*C3">51,125,303</td></tr><tr><th class="xl-rowhead">4</th><td class="xl-bold" data-formula="Total">Total</td><td class="xl-bold xl-num" data-formula="=SUM(B2:B3)">3,426,553</td><td class="" data-formula=""></td><td class="xl-bold xl-num" data-formula="=SUM(D2:D3)">82,135,884</td></tr></tbody></table></div>
+            <div class="xl-sheet" data-sheet="Pivot_Analysis"><table class="xl-grid"><thead><tr><th class="xl-corner"></th><th class="xl-colhead">A</th><th class="xl-colhead">B</th><th class="xl-colhead">C</th><th class="xl-colhead">D</th><th class="xl-colhead">E</th><th class="xl-colhead">F</th></tr></thead><tbody><tr><th class="xl-rowhead">1</th><td class="xl-header" data-formula="Rider Type">Rider Type</td><td class="xl-header" data-formula="Sum of Rides">Sum of Rides</td><td class="xl-header" data-formula="Sum of Total Ride Minutes">Sum of Total Ride Minutes</td><td class="xl-header" data-formula="Share of Rides">Share of Rides</td><td class="xl-header" data-formula="Share of Ride Time">Share of Ride Time</td><td class="xl-header" data-formula="Avg Minutes (check)">Avg Minutes (check)</td></tr><tr><th class="xl-rowhead">2</th><td class="xl-bold" data-formula="Annual Members">Annual Members</td><td class="xl-num" data-formula="PivotTable: Sum of Rides">2,018,918</td><td class="xl-num" data-formula="PivotTable: Sum of Total Ride Minutes">31,010,580</td><td class="xl-num" data-formula="=GETPIVOTDATA(&quot;Sum of Rides&quot;,$A$1,&quot;Rider Type&quot;,&quot;Annual Members&quot;)/GETPIVOTDATA(&quot;Sum of Rides&quot;,$A$1)">58.9%</td><td class="xl-num" data-formula="=GETPIVOTDATA(&quot;Sum of Total Ride Minutes&quot;,$A$1,&quot;Rider Type&quot;,&quot;Annual Members&quot;)/GETPIVOTDATA(&quot;Sum of Total Ride Minutes&quot;,$A$1)">37.8%</td><td class="xl-num" data-formula="=C2/B2">15.36</td></tr><tr><th class="xl-rowhead">3</th><td class="xl-bold" data-formula="Casual Riders">Casual Riders</td><td class="xl-num" data-formula="PivotTable: Sum of Rides">1,407,635</td><td class="xl-num" data-formula="PivotTable: Sum of Total Ride Minutes">51,125,303</td><td class="xl-num" data-formula="=GETPIVOTDATA(&quot;Sum of Rides&quot;,$A$1,&quot;Rider Type&quot;,&quot;Casual Riders&quot;)/GETPIVOTDATA(&quot;Sum of Rides&quot;,$A$1)">41.1%</td><td class="xl-num" data-formula="=GETPIVOTDATA(&quot;Sum of Total Ride Minutes&quot;,$A$1,&quot;Rider Type&quot;,&quot;Casual Riders&quot;)/GETPIVOTDATA(&quot;Sum of Total Ride Minutes&quot;,$A$1)">62.2%</td><td class="xl-num" data-formula="=C3/B3">36.32</td></tr><tr><th class="xl-rowhead">4</th><td class="xl-bold" data-formula="Grand Total">Grand Total</td><td class="xl-bold xl-num" data-formula="PivotTable grand total">3,426,553</td><td class="xl-bold xl-num" data-formula="PivotTable grand total">82,135,884</td><td class="xl-bold xl-num" data-formula="=SUM(D2:D3)">100.0%</td><td class="xl-bold xl-num" data-formula="=SUM(E2:E3)">100.0%</td><td class="" data-formula=""></td></tr></tbody></table></div>
+            <div class="xl-sheet" data-sheet="Simple_Analysis"><table class="xl-grid"><thead><tr><th class="xl-corner"></th><th class="xl-colhead">A</th><th class="xl-colhead">B</th><th class="xl-colhead">C</th><th class="xl-colhead">D</th></tr></thead><tbody><tr><th class="xl-rowhead">1</th><td class="xl-header" data-formula="Measure">Measure</td><td class="xl-header" data-formula="Annual Members">Annual Members</td><td class="xl-header" data-formula="Casual Riders">Casual Riders</td><td class="xl-header" data-formula="Formula used">Formula used</td></tr><tr><th class="xl-rowhead">2</th><td class="" data-formula="Rides">Rides</td><td class="xl-num" data-formula="=Data!B2">2,018,918</td><td class="xl-num" data-formula="=Data!B3">1,407,635</td><td class="" data-formula="Link to Data">Link to Data</td></tr><tr><th class="xl-rowhead">3</th><td class="" data-formula="Share of rides">Share of rides</td><td class="xl-num" data-formula="=B2/SUM($B2:$C2)">58.9%</td><td class="xl-num" data-formula="=C2/SUM($B2:$C2)">41.1%</td><td class="" data-formula="Rides ÷ total rides">Rides ÷ total rides</td></tr><tr><th class="xl-rowhead">4</th><td class="" data-formula="Avg ride minutes">Avg ride minutes</td><td class="xl-num" data-formula="=Data!C2">15.36</td><td class="xl-num" data-formula="=Data!C3">36.32</td><td class="" data-formula="Link to Data">Link to Data</td></tr><tr><th class="xl-rowhead">5</th><td class="" data-formula="Total ride minutes">Total ride minutes</td><td class="xl-num" data-formula="=Data!D2">31,010,580</td><td class="xl-num" data-formula="=Data!D3">51,125,303</td><td class="" data-formula="Rides × avg">Rides × avg</td></tr><tr><th class="xl-rowhead">6</th><td class="" data-formula="Share of ride time">Share of ride time</td><td class="xl-num" data-formula="=B5/SUM($B5:$C5)">37.8%</td><td class="xl-num" data-formula="=C5/SUM($B5:$C5)">62.2%</td><td class="" data-formula="Minutes ÷ total minutes">Minutes ÷ total minutes</td></tr><tr><th class="xl-rowhead">7</th><td class="" data-formula="Casual ÷ member avg">Casual ÷ member avg</td><td class="xl-bold xl-num" data-formula="=C4/B4">2.36x</td><td class="" data-formula=""></td><td class="" data-formula="36.32 ÷ 15.36">36.32 ÷ 15.36</td></tr><tr><th class="xl-rowhead">8</th><td class="" data-formula="10% casual conversion">10% casual conversion</td><td class="xl-num" data-formula="=1407635*10%">140,764 rides</td><td class="xl-num" data-formula="=140764*36.32">5,112,530 minutes</td><td class="" data-formula="Casual rides × 10%">Casual rides × 10%</td></tr></tbody></table></div>
+            <div class="xl-sheet" data-sheet="Methods_Checks"><table class="xl-grid"><thead><tr><th class="xl-corner"></th><th class="xl-colhead">A</th><th class="xl-colhead">B</th></tr></thead><tbody><tr><th class="xl-rowhead">1</th><td class="xl-header" data-formula="Check / Limit">Check / Limit</td><td class="xl-header" data-formula="Detail">Detail</td></tr><tr><th class="xl-rowhead">2</th><td class="" data-formula="Source">Source</td><td class="" data-formula="Cyclistic capstone, Apr 2020–Mar 2021; 3,426,553 clean rides">Cyclistic capstone, Apr 2020–Mar 2021; 3,426,553 clean rides</td></tr><tr><th class="xl-rowhead">3</th><td class="" data-formula="Check 1">Check 1</td><td class="" data-formula="Rides total = 3,426,553">Rides total = 3,426,553</td></tr><tr><th class="xl-rowhead">4</th><td class="" data-formula="Check 2">Check 2</td><td class="" data-formula="Shares total 100%">Shares total 100%</td></tr><tr><th class="xl-rowhead">5</th><td class="" data-formula="Check 3">Check 3</td><td class="" data-formula="Avg minutes check back to 15.36 / 36.32">Avg minutes check back to 15.36 / 36.32</td></tr><tr><th class="xl-rowhead">6</th><td class="" data-formula="Rounding">Rounding</td><td class="" data-formula="Averages to 2 decimals; total minutes within rounding">Averages to 2 decimals; total minutes within rounding</td></tr><tr><th class="xl-rowhead">7</th><td class="" data-formula="Limits">Limits</td><td class="" data-formula="Rides are not individual riders; no pricing, so no revenue estimate">Rides are not individual riders; no pricing, so no revenue estimate</td></tr></tbody></table></div>
+            <div class="xl-tabs">
+              <button type="button" class="xl-tab active" data-target="Data">Data</button>
+              <button type="button" class="xl-tab" data-target="Pivot_Analysis">Pivot_Analysis</button>
+              <button type="button" class="xl-tab" data-target="Simple_Analysis">Simple_Analysis</button>
+              <button type="button" class="xl-tab" data-target="Methods_Checks">Methods_Checks</button>
+            </div>
+          </div>
+        </div>
+      </article>
       <div class="cs-actions" style="margin-top: 32px;">
         <a class="btn primary" href="Cyclistic_Excel_Project.xlsx" download>Download the Excel Workbook</a>
         <a class="btn" href="index.html#cyclistic-case-study">See the Case Study It Builds On</a>
@@ -395,5 +433,24 @@
     <span>SQL · Excel · Visualization · Business Analysis</span>
   </div>
 </footer>
+
+<script>
+document.querySelectorAll('.xl-tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.xl-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.xl-sheet').forEach(function(s) { s.classList.remove('active'); });
+    tab.classList.add('active');
+    document.querySelector('.xl-sheet[data-sheet="' + tab.dataset.target + '"]').classList.add('active');
+    document.getElementById('xl-formula').textContent = tab.dataset.target + ' — select a cell';
+  });
+});
+document.querySelectorAll('.xl-grid td').forEach(function(cell) {
+  cell.addEventListener('click', function() {
+    document.querySelectorAll('.xl-grid td').forEach(function(c) { c.classList.remove('xl-selected'); });
+    cell.classList.add('xl-selected');
+    document.getElementById('xl-formula').textContent = cell.dataset.formula || cell.textContent;
+  });
+});
+</script>
 </body>
 </html>
